@@ -8,12 +8,14 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const firstSegment = pathname.split("/")[1] ?? "";
 
-  const response = NextResponse.next();
+  if (!LOCALE_PREFIXES.has(firstSegment)) return NextResponse.next();
 
-  if (LOCALE_PREFIXES.has(firstSegment)) {
-    response.headers.set("x-locale", firstSegment);
-  }
-
+  // The root layout reads x-locale with headers(), which sees request headers.
+  // Vercel also exposed middleware response headers there; other hosts do not.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-locale", firstSegment);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("x-locale", firstSegment);
   return response;
 }
 

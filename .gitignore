@@ -11,3 +11,8 @@ coverage
 .vercel
 *.csv
 .env*
+
+# cloudflare
+.open-next/
+.wrangler/
+.dev.vars*
