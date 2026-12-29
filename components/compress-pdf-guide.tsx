@@ -5,7 +5,7 @@ export function CompressPdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          The PDF is loaded, all pages are copied into a fresh document, and saved with object-stream compression enabled. This removes unused objects, dead cross-references, and redundant metadata accumulated from repeated edits and re-saves. The file is limited to 20 MB.
+          This is a structural rewrite with object streams, not Ghostscript-level compression. The PDF is loaded in this browser, pages are copied into a fresh document, and saved with object streams enabled. Unused objects may be dropped, but file size may not drop — especially on already-optimized or image-heavy files. Nothing is uploaded. The file is limited to 20 MB.
         </p>
         <p className="mt-2">
           The reduction is most noticeable on unoptimized or repeatedly re-saved PDFs that have accumulated orphaned objects. Already-optimized files from professional publishing tools may see little change because they are already efficiently structured.

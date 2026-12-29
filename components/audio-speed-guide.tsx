@@ -4,7 +4,7 @@ export function AudioSpeedGuide() {
       <section>
         <h2 className="text-xl font-semibold">What is an audio speed changer?</h2>
         <p className="mt-2">
-          An audio speed changer alters the playback tempo and duration of sound files, speeding up or slowing down speech and music. Executed directly in your browser using the Web Audio API, it speeds up podcast episodes and audiobooks or slows down fast lectures without uploading recordings to external cloud servers.
+          Processing stays in the browser. An audio speed changer alters the playback tempo and duration of sound files using the Web Audio API, speeding up or slowing down speech and music on this device. It can speed up podcast episodes and audiobooks or slow down fast lectures without uploading recordings to an external server.
         </p>
       </section>
 

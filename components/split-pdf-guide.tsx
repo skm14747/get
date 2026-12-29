@@ -7,7 +7,7 @@ export function SplitPdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How to use it</h2>
         <p className="mt-2">
-          Upload a PDF file up to {Math.round(MAX_PDF_BYTES / (1024 * 1024))} MB. Enter the specific page numbers or page ranges you wish to extract (e.g. 1-3, 5), and download a new document containing only those selected pages. To combine extracted files with other documents later, use our{" "}
+          Choose a PDF file up to {Math.round(MAX_PDF_BYTES / (1024 * 1024))} MB. The file never leaves this device; nothing is uploaded. Enter the specific page numbers or page ranges you wish to extract (e.g. 1-3, 5), and download a new document containing only those selected pages. To combine extracted files with other documents later, use our{" "}
           <Link href="/merge-pdf" className="text-action underline">
             Merge PDF
           </Link>{" "}

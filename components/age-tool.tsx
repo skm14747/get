@@ -45,6 +45,9 @@ export function AgeTool() {
                 <dd className="font-medium tabular-nums">{result.daysUntilNextBirthday.toLocaleString("en-US")}</dd>
               </div>
             </dl>
+            {birth.endsWith("-02-29") ? (
+              <p className="mt-3 text-[0.8125rem] text-muted">Born on 29 February: in a common year the birthday is counted on 28 February.</p>
+            ) : null}
           </>
         ) : result && !result.ok ? (
           <p role="alert" className="text-sm text-danger">

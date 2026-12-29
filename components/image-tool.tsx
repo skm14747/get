@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
 import { acceptedImageType, MAX_IMAGE_BYTES, reductionPercent } from "@/lib/files";
 
+const RESIZE_PRESETS = [
+  { label: "1080×1080", w: 1080, h: 1080 },
+  { label: "1200×630", w: 1200, h: 630 },
+  { label: "32×32", w: 32, h: 32 },
+  { label: "180×180", w: 180, h: 180 },
+] as const;
+
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -23,20 +30,24 @@ export function ImageTool({ mode }: { mode: "compress" | "resize" }) {
   const [ratio, setRatio] = useState(1);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [fileName, setFileName] = useState("");
+  const [source, setSource] = useState<File | null>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  async function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined, size?: { w: number; h: number }) {
     if (!file) return;
     const type = acceptedImageType(file.type);
     if (!type) { setMessage("Use a JPG, PNG, or WebP file."); session.markError("type"); return; }
     if (file.size > MAX_IMAGE_BYTES) { setMessage("The file is over 15 MB."); session.markError("size"); return; }
     setFileName(file.name);
+    setSource(file);
     session.markFileStart(mode);
     const bitmap = await createImageBitmap(file);
     setRatio(bitmap.width / bitmap.height);
-    const targetWidth = mode === "resize" && Number(width) > 0 ? Number(width) : bitmap.width;
-    const targetHeight = mode === "resize" && Number(height) > 0 ? Number(height) : bitmap.height;
+    const requestedW = size?.w ?? Number(width);
+    const requestedH = size?.h ?? Number(height);
+    const targetWidth = mode === "resize" && requestedW > 0 ? requestedW : bitmap.width;
+    const targetHeight = mode === "resize" && requestedH > 0 ? requestedH : bitmap.height;
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(targetWidth));
     canvas.height = Math.max(1, Math.round(targetHeight));
@@ -84,6 +95,25 @@ export function ImageTool({ mode }: { mode: "compress" | "resize" }) {
           <label className="text-sm font-medium">Width<input className="field-control mt-1" value={width} inputMode="numeric" onChange={(e) => { setWidth(e.target.value); if (lock && ratio && Number(e.target.value) > 0) setHeight(String(Math.round(Number(e.target.value) / ratio))); }} /></label>
           <label className="text-sm font-medium">Height<input className="field-control mt-1" value={height} inputMode="numeric" onChange={(e) => { setHeight(e.target.value); if (lock && ratio && Number(e.target.value) > 0) setWidth(String(Math.round(Number(e.target.value) * ratio))); }} /></label>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />Keep aspect ratio</label>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-medium">Dimension presets</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {RESIZE_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className="btn btn-tertiary"
+                  onClick={() => {
+                    setWidth(String(preset.w));
+                    setHeight(String(preset.h));
+                    if (source) void onFile(source, { w: preset.w, h: preset.h });
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </div>
       ) : null}
 
@@ -96,7 +126,7 @@ export function ImageTool({ mode }: { mode: "compress" | "resize" }) {
           {before > 0 ? (
             <dl className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
               <div><dt className="text-xs text-faint">Original</dt><dd className="font-medium tabular-nums">{formatSize(before)}</dd></div>
-              <div><dt className="text-xs text-faint">Result</dt><dd className="font-medium tabular-nums">{formatSize(after)}</dd></div>
+              <div><dt className="text-xs text-faint">{mode === "compress" ? "Compressed" : "Result"}</dt><dd className="font-medium tabular-nums">{formatSize(after)}</dd></div>
               {reduced !== null ? <div><dt className="text-xs text-faint">Savings</dt><dd className={`font-medium tabular-nums ${reduced > 0 ? "text-green-600 dark:text-green-400" : ""}`}>{reduced > 0 ? `↓ ${reduced.toFixed(1)}% smaller` : `${reduced.toFixed(1)}%`}</dd></div> : null}
             </dl>
           ) : null}

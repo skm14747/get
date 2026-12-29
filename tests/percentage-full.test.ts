@@ -8,6 +8,7 @@ import {
   percentageIncrease,
   percentOf,
   whatPercent,
+  wholeFromPercent,
 } from "@/lib/percentage";
 
 describe("Percentage calculator — independent oracle", () => {
@@ -40,6 +41,10 @@ describe("Percentage calculator — independent oracle", () => {
 
   it("divide by zero", () => {
     expect(whatPercent(10, 0)).toMatchObject({ ok: false, reason: "divide_by_zero" });
+  });
+
+  it("12 is 15% of what = 80", () => {
+    expect(wholeFromPercent(12, 15)).toMatchObject({ ok: true, value: 80 });
   });
 
   // percentageChange: (next - original) / original * 100

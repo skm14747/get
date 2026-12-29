@@ -4,7 +4,7 @@ export function VideoGifGuide() {
       <section>
         <h2 className="text-xl font-semibold">What is a video to GIF converter?</h2>
         <p className="mt-2">
-          A video to GIF converter extracts temporal frames from video files (MP4, WebM, MOV) and encodes them into an animated Graphics Interchange Format (GIF89a) loop. It transforms video clips, screen captures, and social highlights into lightweight animated loops suitable for GitHub pull requests, Discord, and messaging apps.
+          Processing stays in the browser. This converter samples frames from MP4, WebM, or MOV clips and encodes a GIF89a loop on your device — it does not upload video or use FFmpeg WASM. GIFs can be large: longer clips, higher resolution, and higher frame rates quickly produce files much bigger than the source video, so keep clips short.
         </p>
       </section>
 

@@ -2,12 +2,27 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { countText, readingTimeLabel, WORDS_PER_MINUTE } from "@/lib/word-count";
+import { parseDecimal } from "@/lib/numbers";
+import {
+  countText,
+  readingTimeLabel,
+  remainingToGoal,
+  speakingTimeLabel,
+  WORDS_PER_MINUTE,
+  SPEAKING_WORDS_PER_MINUTE,
+  type GoalUnit,
+} from "@/lib/word-count";
+
+function formatPages(value: number): string {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+}
 
 function countsSummary(text: string): string {
   const counts = countText(text);
   return [
     `Words: ${counts.words}`,
+    `Unique words: ${counts.uniqueWords}`,
+    `Average word length: ${counts.averageWordLength.toLocaleString("en-US", { maximumFractionDigits: 1 })}`,
     `Characters: ${counts.characters}`,
     `Characters without spaces: ${counts.charactersNoSpaces}`,
     `Graphemes: ${counts.graphemes}`,
@@ -15,6 +30,9 @@ function countsSummary(text: string): string {
     `Paragraphs: ${counts.paragraphs}`,
     `Lines: ${counts.lines}`,
     `Reading time: ${readingTimeLabel(counts.words)} at ${WORDS_PER_MINUTE} words per minute`,
+    `Speaking time: ${speakingTimeLabel(counts.words)} at ${SPEAKING_WORDS_PER_MINUTE} words per minute`,
+    `Pages (single-spaced, 500 words): ${formatPages(counts.pagesSingle)}`,
+    `Pages (double-spaced, 250 words): ${formatPages(counts.pagesDouble)}`,
   ].join("\n");
 }
 
@@ -24,11 +42,18 @@ export function WordCounterTool() {
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
   const [announcement, setAnnouncement] = useState("Empty. No counts yet.");
+  const [goal, setGoal] = useState("");
+  const [goalUnit, setGoalUnit] = useState<GoalUnit>("words");
+  const goalId = useId();
+  const goalUnitId = useId();
   const started = useRef(false);
   const completed = useRef(false);
 
   const counts = useMemo(() => countText(text), [text]);
   const large = counts.characters > 100000;
+  const parsedGoal = goal.trim() === "" ? null : parseDecimal(goal);
+  const currentTowardGoal = goalUnit === "words" ? counts.words : counts.characters;
+  const remaining = parsedGoal?.ok ? remainingToGoal(currentTowardGoal, parsedGoal.value) : null;
 
   useEffect(() => {
     track("tool_view", { tool_id: "word-counter" });
@@ -83,6 +108,8 @@ export function WordCounterTool() {
   }
 
   const rows = [
+    ["Unique words", counts.uniqueWords],
+    ["Avg. word length", counts.averageWordLength.toLocaleString("en-US", { maximumFractionDigits: 1 })],
     ["Characters", counts.characters],
     ["Without spaces", counts.charactersNoSpaces],
     ["Graphemes", counts.graphemes],
@@ -135,16 +162,64 @@ export function WordCounterTool() {
               {rows.map(([label, value]) => (
                 <div key={label} className="rounded-md bg-surface px-3 py-2">
                   <dt className="text-xs text-faint">{label}</dt>
-                  <dd className="font-medium tabular-nums text-ink">{value.toLocaleString("en-US")}</dd>
+                  <dd className="font-medium tabular-nums text-ink">{typeof value === "number" ? value.toLocaleString("en-US") : value}</dd>
                 </div>
               ))}
               <div className="rounded-md bg-surface px-3 py-2">
                 <dt className="text-xs text-faint">Reading time</dt>
                 <dd className="font-medium text-ink">{readingTimeLabel(counts.words)}</dd>
               </div>
+              <div className="rounded-md bg-surface px-3 py-2">
+                <dt className="text-xs text-faint">Speaking time</dt>
+                <dd className="font-medium text-ink">{speakingTimeLabel(counts.words)}</dd>
+              </div>
+              <div className="rounded-md bg-surface px-3 py-2">
+                <dt className="text-xs text-faint">Pages (single)</dt>
+                <dd className="font-medium tabular-nums text-ink">{formatPages(counts.pagesSingle)}</dd>
+              </div>
+              <div className="rounded-md bg-surface px-3 py-2">
+                <dt className="text-xs text-faint">Pages (double)</dt>
+                <dd className="font-medium tabular-nums text-ink">{formatPages(counts.pagesDouble)}</dd>
+              </div>
             </dl>
           </div>
         )}
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-sm font-medium">Optional goal</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <label htmlFor={goalId} className="text-xs text-faint">
+              Target
+              <input
+                id={goalId}
+                className="field-control mt-1 min-h-11"
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+                inputMode="numeric"
+                placeholder="e.g. 500"
+              />
+            </label>
+            <label htmlFor={goalUnitId} className="text-xs text-faint">
+              Unit
+              <select
+                id={goalUnitId}
+                className="field-control mt-1 min-h-11"
+                value={goalUnit}
+                onChange={(e) => setGoalUnit(e.target.value as GoalUnit)}
+              >
+                <option value="words">Words</option>
+                <option value="characters">Characters</option>
+              </select>
+            </label>
+          </div>
+          {parsedGoal && !parsedGoal.ok ? (
+            <p role="alert" className="mt-2 text-sm text-danger">Enter a numeric goal, or leave it blank.</p>
+          ) : null}
+          {remaining !== null && parsedGoal?.ok ? (
+            <p className="mt-2 text-sm">
+              Remaining: <span className="tabular-nums font-medium">{remaining.toLocaleString("en-US")}</span>
+            </p>
+          ) : null}
+        </div>
       </section>
     </div>
   );

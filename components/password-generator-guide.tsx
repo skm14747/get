@@ -42,10 +42,13 @@ export function PasswordGeneratorGuide() {
       <section>
         <h2 className="text-xl font-semibold">Understanding password entropy</h2>
         <p className="mt-2">
-          Password entropy measures the number of possible combinations an attacker must try in a brute-force attack. A 16-character password using all four character sets (lowercase, uppercase, digits, symbols) provides approximately 95 bits of entropy — far beyond what current computing hardware can crack. Each additional character roughly doubles the attack difficulty, which is why length is more important than complexity alone.
+          The generator reports entropy in bits using an independent-uniform estimate: <code className="rounded bg-line px-1 py-0.5 text-xs">H = length × log₂(|alphabet|)</code> for character passwords, and <code className="rounded bg-line px-1 py-0.5 text-xs">H = word count × log₂(list size)</code> for passphrases. The widget shows this number as you change length, sets, or word count. Guaranteed inclusion of each selected set is ignored in the estimate, so the displayed bits are an upper bound on that construction.
         </p>
         <p className="mt-2">
-          For comparison, an 8-character password with only lowercase letters has about 38 bits of entropy and can be cracked in seconds by modern hardware. Enabling all character sets and increasing to 16+ characters makes brute-force attacks computationally infeasible for the foreseeable future.
+          Passphrase mode draws words from a small bundled English list with the same rejection-sampled <code className="rounded bg-line px-1 py-0.5 text-xs">crypto.getRandomValues()</code> path. A short list is easier to type but weaker than a full diceware dictionary — increase the word count if you need more bits.
+        </p>
+        <p className="mt-2">
+          For comparison, an 8-character password with only lowercase letters (25 glyphs after omitting similar characters) has about 37 bits of entropy. Enabling more sets and increasing to 16+ characters raises the search space much faster than adding a single symbol.
         </p>
       </section>
       <section>

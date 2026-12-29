@@ -14,7 +14,7 @@ export function AgeCalculatorGuide() {
         <h2 className="text-xl font-semibold">Calculation rules and leap years</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li><strong>Chronological calculation:</strong> Age is computed by counting completed calendar years, then remaining full calendar months, and finally remaining days.</li>
-          <li><strong>Leap year anniversaries:</strong> For individuals born on February 29 (leap day), the anniversary in a common non-leap year is recognized as February 28.</li>
+          <li><strong>Leap year anniversaries:</strong> If the date of birth is 29 February, the birthday in a common (non-leap) year is counted on 28 February. The calculator clamps the anniversary to the last valid day of February, so 29 February becomes 28 February when that year has only 28 days. In a leap year the anniversary stays 29 February.</li>
           <li><strong>Calendar vs. clock time:</strong> Calculations rely strictly on calendar dates (YYYY-MM-DD), unaffected by daylight saving time shifts or clock hours.</li>
           <li><strong>Validation:</strong> The reference date must be on or after the birth date. Future birth dates are flagged as invalid.</li>
         </ul>

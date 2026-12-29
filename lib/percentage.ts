@@ -44,6 +44,12 @@ export function originalBeforeDiscount(finalAmount: number, percent: number): Pe
   return finite(finalAmount / factor);
 }
 
+/** Y is P% of what? — whole = part ÷ (percent ÷ 100). */
+export function wholeFromPercent(part: number, percent: number): PercentValue {
+  if (percent === 0) return { ok: false, reason: "divide_by_zero" };
+  return finite(part / (percent / 100));
+}
+
 export function percentageDifference(first: number, second: number): PercentValue {
   const baseline = (Math.abs(first) + Math.abs(second)) / 2;
   if (baseline === 0) return { ok: false, reason: "divide_by_zero" };
@@ -66,7 +72,12 @@ export const PERCENT_EXAMPLES = [
   {
     id: "share",
     label: "25 out of 200",
-    detail: "25 is 12.5% of 200. That is the same question as “what percentage is 25 of 200?”",
+    detail: "25 is 12.5% of 200. That is the same question as “Y is what percent of X?”",
+  },
+  {
+    id: "whole",
+    label: "12 is 15% of what",
+    detail: "12 is 15% of 80. The whole is part ÷ (percent ÷ 100).",
   },
   {
     id: "change-up",

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     path: `/${locale}/${page}`,
     name: t.name,
     shortDescription: t.shortDescription,
-    title: `${t.name} · GoEasyTools`,
+    title: t.name,
     metaDescription: t.shortDescription,
   });
 }

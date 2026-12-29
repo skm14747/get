@@ -1,4 +1,4 @@
-import { SENTENCE_ABBREVIATIONS, WORDS_PER_MINUTE } from "@/lib/word-count";
+import { SENTENCE_ABBREVIATIONS, SPEAKING_WORDS_PER_MINUTE, WORDS_PER_MINUTE } from "@/lib/word-count";
 
 export function WordCounterGuide() {
   return (
@@ -22,6 +22,10 @@ export function WordCounterGuide() {
             Sentences use a heuristic. The text is split on periods, exclamation marks, and question marks. Decimals such as 3.14 are kept together. Initials and these abbreviations are also kept together: {SENTENCE_ABBREVIATIONS.join(", ")}. A block of text with no terminator still counts as one sentence when it contains a letter or number. This is not linguistic sentence segmentation.
           </li>
           <li>Reading time uses {WORDS_PER_MINUTE} words per minute. Under that pace, any text with at least one word is labeled &ldquo;Less than 1 minute&rdquo;. Longer text is rounded up to the next minute. This is an assumption, not a measurement of a reader.</li>
+          <li>Unique words count distinct whitespace-separated tokens after case-insensitive comparison. &ldquo;The the THE&rdquo; is one unique word.</li>
+          <li>Average word length is letters and digits per word. Punctuation attached to a token does not add length. Empty text is 0.</li>
+          <li>Speaking time uses {SPEAKING_WORDS_PER_MINUTE} words per minute, a slower pace than silent reading. Page estimates divide by 500 words (single-spaced) or 250 words (double-spaced). These are approximations, not publisher layout rules.</li>
+          <li>An optional goal compares the current word or character count to a number you enter. Remaining can be negative when you are over the goal. The goal and the text stay in this browser.</li>
         </ul>
       </section>
       <section>

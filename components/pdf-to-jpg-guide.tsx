@@ -4,7 +4,7 @@ export function PdfToJpgGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          Each page of the PDF is rendered to a canvas at the chosen scale and exported as a JPEG image. Single-page PDFs download as a JPG file; multi-page PDFs download as a ZIP archive. Quality and scale are adjustable. The file is limited to 20 MB.
+          Each page of the PDF is rendered to a canvas at the chosen scale and exported as a JPEG image. The PDF never leaves this device; pages are rendered in the browser with no upload. Single-page PDFs download as a JPG file; multi-page PDFs download as a ZIP archive. Quality and scale are adjustable. The file is limited to 20 MB.
         </p>
         <p className="mt-2">
           The tool uses pdf.js to parse and render each PDF page onto an HTML5 canvas element. The canvas is then exported as a JPEG at your specified quality level. This approach preserves text clarity, embedded images, and vector graphics.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
+import { track } from "@/lib/analytics";
 import {
   BOX_SHADOW_PRESETS,
   compileBoxShadow,
@@ -59,6 +60,7 @@ export function BoxShadowTool() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
+      track("copy_result", { tool_id: "css-box-shadow-generator" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // fallback

@@ -98,3 +98,7 @@ export function calculateContrastRatio(fgHex: string, bgHex: string): ContrastRe
     },
   };
 }
+
+export function formatCssColorPair(fgHex: string, bgHex: string): string {
+  return `color: ${fgHex};\nbackground-color: ${bgHex};`;
+}

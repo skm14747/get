@@ -4,7 +4,7 @@ export function UnlockPdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          Upload an encrypted PDF. The tool loads the file with encryption bypassed and re-saves all pages into a new, unrestricted document. This works for PDFs that have owner-only or empty passwords. Strongly encrypted files that block page extraction will fail. The file is limited to 20 MB.
+          This is not a password cracker. It works for PDFs with an empty password or owner-only restrictions; it cannot open files that require a user password to view. Choose a PDF on this device — the file never leaves the browser, and nothing is uploaded. Strongly encrypted files that block page extraction will fail. The file is limited to 20 MB.
         </p>
         <p className="mt-2">
           PDF encryption comes in two levels: an owner password (which restricts editing, printing, and copying) and a user password (which restricts opening the file entirely). This tool can remove owner-password restrictions but cannot bypass user passwords that prevent the file from being opened.

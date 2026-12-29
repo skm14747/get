@@ -4,7 +4,7 @@ export function AudioTrimmerGuide() {
       <section>
         <h2 className="text-xl font-semibold">What is an in-browser audio trimmer?</h2>
         <p className="mt-2">
-          An audio trimmer cuts, slices, and extracts specific timing intervals from sound files. Executed in-browser using the Web Audio API and HTML5 canvas, it edits voice memos, song clips, ringtones, and podcast segments without uploading personal recordings to remote cloud servers.
+          Processing stays in the browser. An audio trimmer cuts, slices, and extracts specific timing intervals from sound files using the Web Audio API and HTML5 canvas. It edits voice memos, song clips, ringtones, and podcast segments on this device; files are not uploaded to a remote server.
         </p>
       </section>
 

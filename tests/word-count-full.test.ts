@@ -6,6 +6,8 @@ import {
   countSentences,
   countText,
   readingTimeLabel,
+  remainingToGoal,
+  speakingTimeLabel,
 } from "@/lib/word-count";
 
 describe("Word counter — independent oracle", () => {
@@ -23,6 +25,11 @@ describe("Word counter — independent oracle", () => {
     expect(result.sentences).toBe(0);
     expect(result.paragraphs).toBe(0);
     expect(result.lines).toBe(0);
+    expect(result.uniqueWords).toBe(0);
+    expect(result.averageWordLength).toBe(0);
+    expect(result.speakingMinutes).toBe(0);
+    expect(result.pagesSingle).toBe(0);
+    expect(result.pagesDouble).toBe(0);
   });
 
   it("whitespace only = 0 words", () => {
@@ -102,5 +109,21 @@ describe("Word counter — independent oracle", () => {
   it("counts Hindi text", () => {
     const result = countText("नमस्ते दुनिया");
     expect(result.words).toBe(2);
+  });
+
+  it("counts unique words without locale as whitespace tokens", () => {
+    const result = countText("Hello hello world");
+    expect(result.uniqueWords).toBe(2);
+  });
+
+  it("speaking time labels", () => {
+    expect(speakingTimeLabel(0)).toBe("0 minutes");
+    expect(speakingTimeLabel(75)).toBe("Less than 1 minute");
+    expect(speakingTimeLabel(150)).toBe("About 1 minute");
+    expect(speakingTimeLabel(300)).toBe("About 2 minutes");
+  });
+
+  it("goal remaining can be negative", () => {
+    expect(remainingToGoal(10, 8)).toBe(-2);
   });
 });

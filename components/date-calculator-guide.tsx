@@ -4,7 +4,7 @@ export function DateCalculatorGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          Choose a calculation mode: count days between two dates, calculate business days (Monday through Friday), or add/subtract days from a starting date to determine a past or future date.
+          Choose a calculation mode: count days between two dates, calculate business days (Monday through Friday), or add/subtract days from a starting date to determine a past or future date. Business days are Monday–Friday, and national holidays are not excluded.
         </p>
         <p className="mt-2">
           All arithmetic uses the Gregorian calendar and correctly handles variable month lengths (28, 29, 30, or 31 days) across any year range. No internet connection is needed after the page loads.

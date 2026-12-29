@@ -4,7 +4,7 @@ export function JpgToPdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          Select or drop JPG or PNG images. Reorder your photos into the desired sequence, choose whether to format pages to standard A4 paper dimensions or match native image dimensions, and download your consolidated PDF. The conversion uses pdf-lib to embed each image as a separate page in a standards-compliant PDF document.
+          Select or drop JPG or PNG images. Images never leave this device — there is no upload. Reorder your photos into the desired sequence, choose whether to format pages to standard A4 paper dimensions or match native image dimensions, and download your consolidated PDF. The conversion uses pdf-lib to embed each image as a separate page in a standards-compliant PDF document.
         </p>
         <p className="mt-2">
           Images are decoded in browser memory and placed into the PDF stream without re-compressing JPEG data, so quality is preserved exactly as the original file. PNG images retain their lossless pixel data as well.

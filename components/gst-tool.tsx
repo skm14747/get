@@ -12,7 +12,7 @@ function rupees(value: number): string {
 export function GstTool() {
   const session = useToolSession("gst-calculator");
   const [amount, setAmount] = useState("");
-  const [rate, setRate] = useState("");
+  const [rate, setRate] = useState("18");
   const [inclusive, setInclusive] = useState(false);
   const [split, setSplit] = useState<GstSplit>("cgst-sgst");
   const parsedAmount = parseDecimal(amount);
@@ -72,7 +72,7 @@ export function GstTool() {
             </div>
           </dl>
         ) : (
-          <p className="text-sm text-muted">Enter an amount and a rate of zero or more. Amounts are shown in rupees. This is not tax advice.</p>
+          <p className="text-sm text-muted">Enter an amount. GST percent defaults to 18 and can be any rate of zero or more. Amounts are shown in rupees. This is not tax advice.</p>
         )}
       </div>
     </form>

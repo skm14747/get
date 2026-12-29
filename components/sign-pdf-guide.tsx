@@ -4,7 +4,7 @@ export function SignPdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How it works</h2>
         <p className="mt-2">
-          Choose how to create your signature: draw it freehand with your mouse or finger, type your name and it renders in a cursive script, or upload an existing signature image (PNG or JPG). Then set the page number (1-based), position in PDF points from the bottom-left corner, and the display width and height. The signature is embedded as an image on the page. The file is limited to 20 MB.
+          Choose how to create your signature: draw it freehand with your mouse or finger, type your name and it renders in a cursive script, or add an existing signature image (PNG or JPG). The PDF and signature never leave this device — nothing is uploaded to a server. Then set the page number (1-based), position in PDF points from the bottom-left corner, and the display width and height. The signature is embedded as an image on the page. The file is limited to 20 MB.
         </p>
         <p className="mt-2">
           The tool rasterizes your signature (whether drawn, typed, or uploaded) into a PNG image, then embeds it at the specified coordinates using pdf-lib. The signature becomes a permanent part of the page content.

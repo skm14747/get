@@ -287,10 +287,20 @@ export function PdfTool({ mode }: { mode: PdfMode }) {
     : mode === "extract" ? "Extract Pages"
     : "Create PDF";
 
-  const privacyModes: PdfMode[] = ["unlock", "merge", "split"];
+  const privacyModes: PdfMode[] = ["unlock", "merge", "split", "images", "pdf2jpg", "compress"];
   return (
     <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void run(); }}>
       {privacyModes.includes(mode) ? <PrivacyBadge /> : null}
+      {mode === "unlock" ? (
+        <p className="text-sm leading-relaxed text-muted">
+          Works for empty or owner-only passwords. This is not a password cracker and cannot open files that require a user password.
+        </p>
+      ) : null}
+      {mode === "compress" ? (
+        <p className="text-sm leading-relaxed text-muted">
+          This is a structural rewrite with object streams, not Ghostscript-level compression. File size may not drop.
+        </p>
+      ) : null}
       {/* ── Upload area ── */}
       <label
         className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-line px-6 py-8 text-center transition-colors hover:border-line-strong hover:bg-canvas"

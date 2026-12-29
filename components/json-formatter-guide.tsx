@@ -32,6 +32,12 @@ export function JsonFormatterGuide() {
             <strong>Minification:</strong> Strips indentation, line breaks, and space characters outside quoted strings to produce a compact single-line payload for production wire transmission and storage.
           </li>
           <li>
+            <strong>Sort keys:</strong> Recursively rewrites object keys in lexicographic order before pretty-print or minify. Array order is left unchanged.
+          </li>
+          <li>
+            <strong>Jump to error:</strong> Parse failures include line and column (from the engine&apos;s position, when present). Jump to error selects that range in the textarea. Nothing is uploaded or logged.
+          </li>
+          <li>
             <strong>Spreadsheet Data:</strong> If your JSON array originates from a spreadsheet or you need to export table rows to Excel, use our{" "}
             <Link href="/csv-to-json" className="text-action underline">
               CSV to JSON Converter

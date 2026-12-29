@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
+import { track } from "@/lib/analytics";
 import {
   compileCssGradient,
   compileFullCssRule,
@@ -83,6 +84,7 @@ export function GradientTool() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
+      track("copy_result", { tool_id: "gradient-generator" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard fallback

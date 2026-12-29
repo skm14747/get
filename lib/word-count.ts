@@ -1,4 +1,7 @@
 export const WORDS_PER_MINUTE = 200;
+export const SPEAKING_WORDS_PER_MINUTE = 150;
+export const WORDS_PER_SINGLE_SPACED_PAGE = 500;
+export const WORDS_PER_DOUBLE_SPACED_PAGE = 250;
 
 export const SENTENCE_ABBREVIATIONS = [
   "Mr",
@@ -27,7 +30,14 @@ export type WordCount = {
   lines: number;
   wordsPerMinute: number;
   readingMinutes: number;
+  uniqueWords: number;
+  averageWordLength: number;
+  speakingMinutes: number;
+  pagesSingle: number;
+  pagesDouble: number;
 };
+
+export type GoalUnit = "words" | "characters";
 
 function codePoints(text: string): string[] {
   return Array.from(text);
@@ -78,6 +88,32 @@ export function readingTimeLabel(words: number, wordsPerMinute = WORDS_PER_MINUT
   return rounded === 1 ? "About 1 minute" : `About ${rounded} minutes`;
 }
 
+export function speakingTimeLabel(words: number, wordsPerMinute = SPEAKING_WORDS_PER_MINUTE): string {
+  return readingTimeLabel(words, wordsPerMinute);
+}
+
+export function remainingToGoal(current: number, goal: number): number {
+  return goal - current;
+}
+
+function countLettersAndDigits(token: string): number {
+  return Array.from(token).filter((character) => /\p{L}|\p{N}/u.test(character)).length;
+}
+
+function wordTokens(text: string, locale?: string): string[] {
+  const trimmed = text.trim();
+  if (trimmed === "") return [];
+
+  if (locale && typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    const segmenter = new Intl.Segmenter(locale, { granularity: "word" });
+    return Array.from(segmenter.segment(trimmed))
+      .filter((seg) => seg.isWordLike)
+      .map((seg) => seg.segment);
+  }
+
+  return trimmed.split(/\s+/u);
+}
+
 /**
  * Count words in text. When a locale is provided and `Intl.Segmenter` is
  * available, uses linguistic word segmentation (required for CJK languages
@@ -85,22 +121,16 @@ export function readingTimeLabel(words: number, wordsPerMinute = WORDS_PER_MINUT
  * splitting when the API is unavailable or no locale is given.
  */
 export function countWords(text: string, locale?: string): number {
-  const trimmed = text.trim();
-  if (trimmed === "") return 0;
-
-  if (locale && typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const segmenter = new Intl.Segmenter(locale, { granularity: "word" });
-    return Array.from(segmenter.segment(trimmed)).filter((seg) => seg.isWordLike).length;
-  }
-
-  return trimmed.split(/\s+/u).length;
+  return wordTokens(text, locale).length;
 }
 
 export function countText(text: string, wordsPerMinute = WORDS_PER_MINUTE, locale?: string): WordCount {
-  const trimmed = text.trim();
-  const words = countWords(trimmed, locale);
+  const tokens = wordTokens(text, locale);
+  const words = tokens.length;
   const points = codePoints(text);
   const charactersNoSpaces = points.filter((character) => !/^\s$/u.test(character)).length;
+  const letterDigits = tokens.reduce((sum, token) => sum + countLettersAndDigits(token), 0);
+  const uniqueWords = new Set(tokens.map((token) => token.toLocaleLowerCase(locale))).size;
 
   return {
     words,
@@ -112,5 +142,10 @@ export function countText(text: string, wordsPerMinute = WORDS_PER_MINUTE, local
     lines: countLines(text),
     wordsPerMinute,
     readingMinutes: words / wordsPerMinute,
+    uniqueWords,
+    averageWordLength: words === 0 ? 0 : letterDigits / words,
+    speakingMinutes: words / SPEAKING_WORDS_PER_MINUTE,
+    pagesSingle: words / WORDS_PER_SINGLE_SPACED_PAGE,
+    pagesDouble: words / WORDS_PER_DOUBLE_SPACED_PAGE,
   };
 }

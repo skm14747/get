@@ -13,40 +13,55 @@ import {
   originalBeforeIncrease,
   percentOf,
   whatPercent,
+  wholeFromPercent,
   type PercentValue,
 } from "@/lib/percentage";
 
 const operations = [
-  { id: "percent-of", label: "What is X% of Y?" },
-  { id: "what-percent", label: "X is what % of Y?" },
-  { id: "change", label: "Percentage change" },
-  { id: "increase", label: "Percentage increase" },
-  { id: "decrease", label: "Percentage decrease" },
-  { id: "difference", label: "Percentage difference" },
-  { id: "reverse-increase", label: "Original before increase" },
-  { id: "reverse-discount", label: "Original before discount" },
+  { id: "percent-of", label: "What is P% of X?" },
+  { id: "what-percent", label: "Y is what percent of X?" },
+  { id: "whole-from-percent", label: "Y is P% of what?" },
+  { id: "change", label: "What is the percentage change from X to Y?" },
+  { id: "increase", label: "What is the percentage increase from X to Y?" },
+  { id: "decrease", label: "What is the percentage decrease from X to Y?" },
+  { id: "difference", label: "What is the percentage difference between X and Y?" },
+  { id: "reverse-increase", label: "Y is the result of a P% increase on what?" },
+  { id: "reverse-discount", label: "Y is the result of a P% discount on what?" },
 ] as const;
 
 type OperationId = (typeof operations)[number]["id"];
 
 function fieldsFor(operation: OperationId): [string, string] {
-  if (operation === "percent-of") return ["Percent", "Whole number"];
-  if (operation === "what-percent") return ["Part", "Whole number"];
-  if (operation === "difference") return ["First number", "Second number"];
-  if (operation === "reverse-increase") return ["Final amount", "Increase percent"];
-  if (operation === "reverse-discount") return ["Final amount", "Discount percent"];
-  return ["Original number", "New number"];
+  if (operation === "percent-of") return ["P (percent)", "X (number)"];
+  if (operation === "what-percent") return ["Y (part)", "X (whole)"];
+  if (operation === "whole-from-percent") return ["Y (part)", "P (percent)"];
+  if (operation === "difference") return ["X (first number)", "Y (second number)"];
+  if (operation === "reverse-increase") return ["Y (final amount)", "P (increase percent)"];
+  if (operation === "reverse-discount") return ["Y (final amount)", "P (discount percent)"];
+  return ["X (original)", "Y (new)"];
 }
 
 function calculate(operation: OperationId, left: number, right: number): PercentValue {
   if (operation === "percent-of") return percentOf(left, right);
   if (operation === "what-percent") return whatPercent(left, right);
+  if (operation === "whole-from-percent") return wholeFromPercent(left, right);
   if (operation === "change") return percentageChange(left, right);
   if (operation === "increase") return percentageIncrease(left, right);
   if (operation === "decrease") return percentageDecrease(left, right);
   if (operation === "reverse-increase") return originalBeforeIncrease(left, right);
   if (operation === "reverse-discount") return originalBeforeDiscount(left, right);
   return percentageDifference(left, right);
+}
+
+function formulaFor(operation: OperationId, left: number, right: number): string {
+  if (operation === "percent-of") return `(${left} ÷ 100) × ${right}`;
+  if (operation === "what-percent") return `(${left} ÷ ${right}) × 100`;
+  if (operation === "whole-from-percent") return `${left} ÷ (${right} ÷ 100)`;
+  if (operation === "change" || operation === "increase") return `((${right} − ${left}) ÷ ${left}) × 100`;
+  if (operation === "decrease") return `((${left} − ${right}) ÷ ${left}) × 100`;
+  if (operation === "difference") return `|${left} − ${right}| ÷ ((|${left}| + |${right}|) ÷ 2) × 100`;
+  if (operation === "reverse-increase") return `${left} ÷ (1 + ${right} ÷ 100)`;
+  return `${left} ÷ (1 − ${right} ÷ 100)`;
 }
 
 function explain(operation: OperationId, result: PercentValue): string {
@@ -97,9 +112,10 @@ export function PercentageCalculatorTool() {
   }, [operation, reportToken]);
 
   const display = result?.ok
-    ? operation === "percent-of" || operation === "reverse-increase" || operation === "reverse-discount"
+    ? operation === "percent-of" || operation === "whole-from-percent" || operation === "reverse-increase" || operation === "reverse-discount"
       ? formatDecimal(result.value) : formatPercent(result.value)
     : "";
+  const formula = result?.ok && parsedLeft.ok && parsedRight.ok ? formulaFor(operation, parsedLeft.value, parsedRight.value) : "";
 
   async function copy() {
     if (!display) return;
@@ -117,7 +133,7 @@ export function PercentageCalculatorTool() {
     <form className="mx-auto max-w-2xl" onSubmit={(e) => e.preventDefault()}>
       {/* ── Mode selector ── */}
       <fieldset>
-        <legend className="text-sm font-medium text-ink">Calculation <span className="font-normal text-muted">— 8 modes in one tool</span></legend>
+        <legend className="text-sm font-medium text-ink">Calculation <span className="font-normal text-muted">— 9 question modes</span></legend>
         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {operations.map((item) => (
             <label key={item.id} className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-[0.8125rem] font-medium transition-colors ${operation === item.id ? "border-action bg-action-soft text-action" : "border-line text-muted hover:border-line-strong"}`}>
@@ -144,7 +160,10 @@ export function PercentageCalculatorTool() {
       {/* ── Result ── */}
       <div className="mt-5 rounded-lg bg-canvas p-5" aria-live="polite">
         {result?.ok ? (
-          <p className="text-3xl font-medium tabular-nums tracking-tight text-ink">{display}</p>
+          <>
+            <p className="text-3xl font-medium tabular-nums tracking-tight text-ink">{display}</p>
+            {formula ? <p className="mt-2 text-[0.8125rem] text-muted">Formula: {formula}</p> : null}
+          </>
         ) : result && !result.ok ? (
           <p role="alert" className="text-sm text-danger">{percentErrorMessage(result.reason)}</p>
         ) : (

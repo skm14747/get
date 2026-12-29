@@ -8,6 +8,7 @@ import {
   percentageIncrease,
   percentOf,
   whatPercent,
+  wholeFromPercent,
 } from "@/lib/percentage";
 
 describe("percentage formulas", () => {
@@ -17,6 +18,11 @@ describe("percentage formulas", () => {
 
   it("finds what percent one number is of another", () => {
     expect(whatPercent(25, 200)).toEqual({ ok: true, value: 12.5 });
+  });
+
+  it("finds the whole when Y is P% of what", () => {
+    expect(wholeFromPercent(12, 15)).toEqual({ ok: true, value: 80 });
+    expect(wholeFromPercent(12, 0)).toEqual({ ok: false, reason: "divide_by_zero" });
   });
 
   it("rejects a zero whole", () => {

@@ -7,7 +7,7 @@ export function MergePdfGuide() {
       <section>
         <h2 className="text-xl font-semibold">How to use it</h2>
         <p className="mt-2">
-          Select between 2 and {MAX_PDF_FILES} PDF files. Reorder the documents into your preferred reading sequence using the up/down controls, then click Merge PDFs to combine all pages into a single downloadable PDF. If you need to remove pages before combining, use our{" "}
+          Select between 2 and {MAX_PDF_FILES} PDF files. Files never leave this device — there is no upload. Reorder the documents into your preferred reading sequence using the up/down controls, then click Merge PDFs to combine all pages into a single downloadable PDF. If you need to remove pages before combining, use our{" "}
           <Link href="/delete-pdf-pages" className="text-action underline">
             Delete PDF Pages
           </Link>{" "}

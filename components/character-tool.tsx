@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
 import { parseDecimal } from "@/lib/numbers";
-import { countText } from "@/lib/word-count";
+import { countText, remainingToGoal } from "@/lib/word-count";
+
+const CHARACTER_LIMIT_PRESETS = [
+  { limit: 280, label: "X" },
+  { limit: 150, label: "IG bio" },
+  { limit: 60, label: "Title" },
+  { limit: 155, label: "Meta" },
+  { limit: 160, label: "SMS" },
+] as const;
 
 export function CharacterTool() {
   const session = useToolSession("character-counter");
@@ -11,7 +19,7 @@ export function CharacterTool() {
   const [limit, setLimit] = useState("");
   const counts = useMemo(() => countText(text), [text]);
   const parsed = limit.trim() === "" ? null : parseDecimal(limit);
-  const remaining = parsed?.ok ? parsed.value - counts.characters : null;
+  const remaining = parsed?.ok ? remainingToGoal(counts.characters, parsed.value) : null;
   const ratio = parsed?.ok && parsed.value > 0 ? Math.min(counts.characters / parsed.value, 1) : 0;
   const over = remaining !== null && remaining < 0;
 
@@ -35,8 +43,20 @@ export function CharacterTool() {
 
         <label className="mt-5 block text-sm font-medium">
           Optional limit
-          <input className="field-control mt-1" value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="numeric" placeholder="For example, 280" />
+          <input className="field-control mt-1 min-h-11" value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="numeric" placeholder="For example, 280" />
         </label>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Limit presets">
+          {CHARACTER_LIMIT_PRESETS.map((preset) => (
+            <button
+              key={preset.limit}
+              type="button"
+              className="btn btn-secondary min-h-11"
+              onClick={() => setLimit(String(preset.limit))}
+            >
+              {preset.label} ({preset.limit})
+            </button>
+          ))}
+        </div>
 
         {parsed && !parsed.ok ? <p role="alert" className="mt-2 text-sm text-danger">Enter a numeric limit, or leave it blank.</p> : null}
 

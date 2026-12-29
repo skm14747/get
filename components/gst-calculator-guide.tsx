@@ -16,7 +16,7 @@ export function GstCalculatorGuide() {
           <li><strong>Adding GST (Tax Exclusive):</strong> Tax amount is calculated as <code className="rounded bg-line px-1 py-0.5 text-xs">Amount × (Rate ÷ 100)</code>, and Gross Total equals <code className="rounded bg-line px-1 py-0.5 text-xs">Amount + Tax</code>.</li>
           <li><strong>Removing GST (Reverse / Tax Inclusive):</strong> Net Taxable Amount is calculated as <code className="rounded bg-line px-1 py-0.5 text-xs">Amount ÷ (1 + Rate ÷ 100)</code>, and Tax is the difference between Gross Amount and Net Taxable.</li>
           <li><strong>CGST and SGST split:</strong> Central GST and State GST each take 50% of the calculated tax. When the rounded tax yields an odd cent or paisa, the extra hundredth remains allocated to CGST.</li>
-          <li><strong>User-supplied rates:</strong> Because GST statutory schedules vary widely across jurisdictions (such as 5%, 12%, 18%, 28% in India or 10% in Australia), this calculator uses the rate you enter and does not provide legal or tax advice.</li>
+          <li><strong>User-supplied rates:</strong> India&apos;s 2026 GST structure is commonly described as 5%, 18%, and 40% slabs. Older 12% and 28% figures are not treated here as the current standard slabs. Enter any rate you need, including custom percentages. This calculator does not look up a legal schedule and is not tax advice.</li>
         </ul>
       </section>
       <section>

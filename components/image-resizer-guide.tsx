@@ -16,7 +16,8 @@ export function ImageResizerGuide() {
         <h2 className="text-xl font-semibold">Resizing rules and aspect ratio</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5">
           <li><strong>Aspect ratio lock:</strong> When enabled, modifying the width automatically calculates the proportionate height (and vice-versa) based on the image&apos;s original dimensions to prevent distortion or stretching.</li>
-          <li><strong>Freeform dimensions:</strong> Unchecking aspect ratio allows custom pixel scaling for banners, digital signage, and exact profile photo specifications.</li>
+          <li><strong>Freeform dimensions:</strong> Unchecking aspect ratio allows custom pixel scaling for banners, digital signage, and exact profile photo specifications. Aspect lock stays on by default.</li>
+          <li><strong>Presets:</strong> 1080×1080 (square social), 1200×630 (Open Graph), 32×32 (favicon), and 180×180 (Apple touch icon) fill width and height exactly. Manual edits still follow the aspect lock.</li>
           <li><strong>Resolution limitations:</strong> Resizing down-samples or interpolates existing pixel data. Upscaling an image increases pixel dimensions but cannot recover missing optical detail — the result may appear softer.</li>
         </ul>
       </section>

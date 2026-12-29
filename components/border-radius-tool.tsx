@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
+import { track } from "@/lib/analytics";
 import {
   BORDER_RADIUS_PRESETS,
   compileBorderRadius,
@@ -68,6 +69,7 @@ export function BorderRadiusTool() {
     try {
       await navigator.clipboard.writeText(fullCss);
       setCopied(true);
+      track("copy_result", { tool_id: "css-border-radius-generator" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // fallback

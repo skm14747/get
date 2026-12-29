@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateContrastRatio,
   calculateRelativeLuminance,
+  formatCssColorPair,
   parseHexToRgb,
   rgbToHex,
 } from "@/lib/contrast";
@@ -69,5 +70,11 @@ describe("WCAG Color Contrast Checker", () => {
 
     const res2 = calculateContrastRatio("#000000", "xyz");
     expect(res2.ok).toBe(false);
+  });
+
+  it("formats a CSS color pair without inventing WCAG ratings", () => {
+    expect(formatCssColorPair("#1f2937", "#ffffff")).toBe(
+      "color: #1f2937;\nbackground-color: #ffffff;",
+    );
   });
 });

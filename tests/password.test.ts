@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { generatePassword, PASSWORD_MAX, PASSWORD_MIN, passwordSets } from "@/lib/password";
+import {
+  entropyBits,
+  generatePassphrase,
+  generatePassword,
+  PASSPHRASE_MAX,
+  PASSPHRASE_MIN,
+  passwordAlphabetSize,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  passwordSets,
+} from "@/lib/password";
+import { PASSPHRASE_WORDS } from "@/lib/password-words";
 
 function deterministicBytes(source: number[]): () => number {
   let i = 0;
@@ -107,5 +118,51 @@ describe("passwordSets", () => {
 
   it("returns empty array when nothing selected", () => {
     expect(passwordSets({ length: 12, lower: false, upper: false, digits: false, symbols: false })).toEqual([]);
+  });
+
+  it("can include similar characters when excludeSimilar is false", () => {
+    const sets = passwordSets({ length: 12, lower: true, upper: true, digits: true, symbols: false, excludeSimilar: false });
+    const alphabet = sets.map((set) => set.alphabet).join("");
+    expect(alphabet).toMatch(/[0OIl1]/);
+  });
+});
+
+describe("entropyBits", () => {
+  it("is length times log2 of alphabet size", () => {
+    expect(entropyBits(16, 64)).toBeCloseTo(96);
+    expect(entropyBits(8, 25)).toBeCloseTo(8 * Math.log2(25));
+  });
+
+  it("is zero for empty or singleton alphabets", () => {
+    expect(entropyBits(16, 1)).toBe(0);
+    expect(entropyBits(0, 70)).toBe(0);
+  });
+
+  it("uses the selected alphabet size", () => {
+    const size = passwordAlphabetSize({ length: 16, lower: true, upper: false, digits: false, symbols: false });
+    expect(size).toBe(25);
+    expect(entropyBits(16, size)).toBeCloseTo(16 * Math.log2(25));
+  });
+});
+
+describe("generatePassphrase", () => {
+  it("joins N words from the bundled list", () => {
+    const result = generatePassphrase(4, deterministicBytes(Array.from({ length: 20 }, (_, i) => i)));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const words = result.passphrase.split(" ");
+    expect(words).toHaveLength(4);
+    for (const word of words) {
+      expect(PASSPHRASE_WORDS).toContain(word);
+    }
+  });
+
+  it("rejects word counts outside the range", () => {
+    expect(generatePassphrase(PASSPHRASE_MIN - 1, () => 0)).toMatchObject({ ok: false, reason: "word_count" });
+    expect(generatePassphrase(PASSPHRASE_MAX + 1, () => 0)).toMatchObject({ ok: false, reason: "word_count" });
+  });
+
+  it("estimates entropy as word count times log2 of list size", () => {
+    expect(entropyBits(6, PASSPHRASE_WORDS.length)).toBeCloseTo(6 * Math.log2(PASSPHRASE_WORDS.length));
   });
 });

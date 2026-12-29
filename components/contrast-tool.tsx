@@ -2,12 +2,20 @@
 
 import { useId, useState } from "react";
 import { useToolSession } from "@/components/use-tool-session";
-import { calculateContrastRatio, type ContrastResult } from "@/lib/contrast";
+import { track } from "@/lib/analytics";
+import { calculateContrastRatio, formatCssColorPair, type ContrastResult } from "@/lib/contrast";
+
+function verdictClass(pass: boolean): string {
+  return pass
+    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+    : "border-danger/40 bg-danger/10 text-danger";
+}
 
 export function ContrastTool() {
   const session = useToolSession("contrast-checker");
   const [fg, setFg] = useState("#1f2937");
   const [bg, setBg] = useState("#ffffff");
+  const [copied, setCopied] = useState("");
   const fgId = useId();
   const bgId = useId();
 
@@ -18,6 +26,17 @@ export function ContrastTool() {
     setFg(bg);
     setBg(temp);
     session.markInput();
+  }
+
+  async function handleCopyCss() {
+    if (!result.ok) return;
+    try {
+      await navigator.clipboard.writeText(formatCssColorPair(result.fgHex, result.bgHex));
+      setCopied("CSS color pair copied.");
+      track("copy_result", { tool_id: "contrast-checker" });
+    } catch {
+      setCopied("Clipboard writing was blocked.");
+    }
   }
 
   return (
@@ -98,14 +117,31 @@ export function ContrastTool() {
       {/* ── Results Area ── */}
       {result.ok ? (
         <div className="space-y-6" aria-live="polite">
-          {/* Main Ratio Card */}
+          {/* WCAG AA / AAA is the primary result */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className={`rounded-xl border p-5 ${verdictClass(result.wcag.aaNormal)}`}>
+              <p className="text-xs font-semibold uppercase tracking-wider">WCAG AA (normal text)</p>
+              <p className="mt-2 text-4xl font-bold tracking-tight">
+                {result.wcag.aaNormal ? "Pass" : "Fail"}
+              </p>
+              <p className="mt-1 text-sm opacity-80">Needs at least 4.5:1. Large text uses 3.0:1.</p>
+            </div>
+            <div className={`rounded-xl border p-5 ${verdictClass(result.wcag.aaaNormal)}`}>
+              <p className="text-xs font-semibold uppercase tracking-wider">WCAG AAA (normal text)</p>
+              <p className="mt-2 text-4xl font-bold tracking-tight">
+                {result.wcag.aaaNormal ? "Pass" : "Fail"}
+              </p>
+              <p className="mt-1 text-sm opacity-80">Needs at least 7.0:1. Large text uses 4.5:1.</p>
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-line bg-surface p-6">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                 Contrast Ratio
               </span>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="text-4xl font-bold tracking-tight text-ink">
+                <span className="text-2xl font-bold tracking-tight text-ink">
                   {result.formattedRatio}
                 </span>
                 <span className="text-xs text-muted">
@@ -113,26 +149,15 @@ export function ContrastTool() {
                 </span>
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <span
-                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                  result.wcag.aaNormal
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "bg-danger/10 text-danger"
-                }`}
-              >
-                {result.wcag.aaNormal ? "✓ Passes WCAG AA" : "✕ Fails WCAG AA"}
-              </span>
-              <span
-                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                  result.wcag.aaaNormal
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                }`}
-              >
-                {result.wcag.aaaNormal ? "✓ Passes WCAG AAA" : "✕ Fails WCAG AAA"}
-              </span>
+            <div>
+              <button type="button" onClick={() => void handleCopyCss()} className="btn btn-primary text-xs">
+                Copy CSS
+              </button>
+              {copied ? (
+                <p role="status" className="mt-2 text-xs text-muted">
+                  {copied}
+                </p>
+              ) : null}
             </div>
           </div>
 

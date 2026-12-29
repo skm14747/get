@@ -5,7 +5,7 @@ import { hreflangLinks, type IndexableId } from "@/lib/hreflang";
 import { howToFor } from "@/lib/how-tos";
 import { breadcrumbJsonLd, howToJsonLd, toolJsonLd } from "@/lib/schema";
 import { pageMetadata, toolMetadata } from "@/lib/seo";
-import { canonicalUrl, siteUrl } from "@/lib/site";
+import { canonicalUrl, site, siteUrl } from "@/lib/site";
 import { tools } from "@/lib/tools";
 
 describe("canonical URLs", () => {
@@ -40,6 +40,26 @@ describe("SEO metadata standards", () => {
       expect(tool.metaDescription.length, `Tool ${tool.id} metaDescription length`).toBeGreaterThanOrEqual(120);
       expect(tool.metaDescription.length, `Tool ${tool.id} metaDescription length`).toBeLessThanOrEqual(165);
     }
+  });
+
+  it("uses an absolute title that includes the site name once", () => {
+    for (const tool of tools) {
+      const meta = toolMetadata(tool);
+      const absolute =
+        typeof meta.title === "object" && meta.title && "absolute" in meta.title ? meta.title.absolute : undefined;
+      expect(absolute).toBe(`${tool.title} · ${site.name}`);
+      expect(String(absolute).split(site.name).length - 1, `Tool ${tool.id} site name count`).toBe(1);
+    }
+
+    const wordCounter = tools.find((tool) => tool.id === "word-counter");
+    expect(wordCounter).toBeDefined();
+    const localized = toolMetadata({ ...wordCounter!, title: "Contador de palabras" });
+    const localizedAbsolute =
+      typeof localized.title === "object" && localized.title && "absolute" in localized.title
+        ? localized.title.absolute
+        : undefined;
+    expect(localizedAbsolute).toBe(`Contador de palabras · ${site.name}`);
+    expect(String(localizedAbsolute).split(site.name).length - 1).toBe(1);
   });
 
   it("generates complete OpenGraph and Twitter card metadata for each tool", () => {

@@ -22,10 +22,11 @@ export function CharacterCounterGuide() {
       <section>
         <h2 className="text-xl font-semibold">Common platform limits</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li><strong>X (Twitter) post:</strong> 280 characters for standard accounts.</li>
-          <li><strong>SMS message:</strong> 160 standard 7-bit characters per single segment.</li>
-          <li><strong>Google search title tag:</strong> Recommended around 50–60 characters to avoid SERP truncation.</li>
-          <li><strong>Google meta description:</strong> Recommended around 150–160 characters for optimal snippet display.</li>
+          <li><strong>X (Twitter) post:</strong> 280 characters for standard accounts. Use the X preset.</li>
+          <li><strong>Instagram bio:</strong> 150 characters. Use the IG bio preset.</li>
+          <li><strong>Google search title tag:</strong> Recommended around 50–60 characters to avoid SERP truncation. Use the Title (60) preset.</li>
+          <li><strong>Google meta description:</strong> Recommended around 155 characters for snippet display. Use the Meta preset.</li>
+          <li><strong>SMS message:</strong> 160 standard 7-bit characters per single segment. Use the SMS preset.</li>
         </ul>
       </section>
       <section>
